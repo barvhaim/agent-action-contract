@@ -1,0 +1,13 @@
+{
+  "name": "repository_search",
+  "description": "Search public repository metadata",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string"
+      }
+    },
+    "required": ["query"]
+  }
+}
