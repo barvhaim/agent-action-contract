@@ -118,6 +118,25 @@ uv run action-contract lint examples/unsafe-deploy.yaml --format json
 
 Structural validation uses the bundled [JSON Schema](src/agent_action_contract/action-contract.schema.json). Rule IDs and output ordering are stable within schema version `1`.
 
+## MCP tool adapter
+
+`adapt_mcp_tool` maps a public MCP tool's name, description, and input schema into an incomplete
+draft without guessing its authority or safety policy:
+
+```python
+from agent_action_contract.adapters import adapt_mcp_tool
+
+draft = adapt_mcp_tool(tool_definition)
+print(draft.contract)
+print(draft.missing_fields)
+```
+
+The returned `missing_fields` explicitly lists the actor, delegation, effect, resources, risk,
+approval, recovery, notification, cost, and evidence declarations that still need human or
+application-specific input. The MCP `inputSchema` is preserved separately because a tool schema
+describes valid arguments; it is not an authorization contract and must not be treated as one.
+See [`examples/mcp-tool-definition.json`](examples/mcp-tool-definition.json) for a generic fixture.
+
 ## Where it fits
 
 ```mermaid
