@@ -96,7 +96,11 @@ uv run action-contract explain examples/irreversible-deploy.yaml
 
 # Machine-readable CI output
 uv run action-contract lint examples/unsafe-deploy.yaml --format json
+
+# GitHub Actions annotation output
+uv run action-contract lint examples/unsafe-deploy.yaml --format github-actions
 ```
+The `github-actions` format emits each finding as a GitHub Actions `::error` annotation, preserving the finding's rule ID, path, and message. This format is intended for CI workflows so findings appear directly in workflow logs and annotations.
 
 | Exit code | Meaning |
 |---:|---|
