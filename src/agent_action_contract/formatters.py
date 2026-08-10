@@ -24,6 +24,29 @@ def findings_human(*, label: str, findings: Sequence[Finding]) -> str:
         lines.append(f"  {finding.rule_id} [{finding.severity}] {finding.path}: {finding.message}")
     return "\n".join(lines)
 
+def findings_github_actions(*, findings: Sequence[Finding]) -> str:
+    def escape_property(value: str) -> str:
+        return (
+            value.replace("%", "%25")
+            .replace("\r", "%0D")
+            .replace("\n", "%0A")
+            .replace(":", "%3A")
+            .replace(",", "%2C")
+        )
+
+    def escape_message(value: str) -> str:
+        return (
+            value.replace("%", "%25")
+            .replace("\r", "%0D")
+            .replace("\n", "%0A")
+        )
+
+    return "\n".join(
+        f"::error file={escape_property(finding.path)},"
+        f"title={escape_property(finding.rule_id)}::"
+        f"{escape_message(finding.message)}"
+        for finding in findings
+    )
 
 def explain_human(contract: Mapping[str, Any]) -> str:
     actor = _mapping(contract.get("actor"))

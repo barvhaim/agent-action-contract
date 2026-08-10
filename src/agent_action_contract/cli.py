@@ -8,6 +8,7 @@ from pathlib import Path
 from agent_action_contract.formatters import (
     explain_human,
     explain_json,
+    findings_github_actions,
     findings_human,
     findings_json,
 )
@@ -29,7 +30,11 @@ def build_parser() -> argparse.ArgumentParser:
     ):
         subparser = subparsers.add_parser(command, help=help_text)
         subparser.add_argument("file", type=Path)
-        subparser.add_argument("--format", choices=("human", "json"), default="human")
+        subparser.add_argument(
+    "--format",
+    choices=("human", "json", "github-actions"),
+    default="human",
+)
     return parser
 
 
@@ -45,6 +50,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "validate":
         if args.format == "json":
             print(findings_json(valid=not schema_findings, findings=schema_findings))
+        elif args.format == "github-actions":
+            print(findings_github_actions(findings=schema_findings))
         else:
             label = (
                 f"INVALID {contract.get('id', args.file.name)}"
@@ -56,7 +63,9 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if schema_findings:
         if args.format == "json":
-            print(findings_json(valid=False, findings=schema_findings))
+            print(findings_json(valid=not schema_findings, findings=schema_findings))
+        elif args.format == "github-actions":
+            print(findings_github_actions(findings=schema_findings))
         else:
             label = f"INVALID {contract.get('id', args.file.name)}"
             print(findings_human(label=label, findings=schema_findings))
@@ -66,11 +75,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         findings = lint_contract(contract)
         if args.format == "json":
             print(findings_json(valid=True, findings=findings))
+        elif args.format == "github-actions":
+            print(findings_github_actions(findings=findings))
         else:
             label = f"FAIL {contract['id']}" if findings else f"PASS {contract['id']}"
             print(findings_human(label=label, findings=findings))
         return 1 if findings else 0
-
     if args.command == "explain":
         print(explain_json(contract) if args.format == "json" else explain_human(contract))
         return 0
