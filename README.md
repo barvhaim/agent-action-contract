@@ -50,6 +50,9 @@ Exit status is `1`, so the same command can gate CI.
 
 ## Contract example
 
+The CLI accepts both YAML and JSON. Compare the same reversible write in
+[YAML](examples/reversible-write.yaml) and [JSON](examples/reversible-write.json).
+
 ```yaml
 version: "1"
 id: repository.report.write
@@ -90,6 +93,7 @@ uv run action-contract validate examples/safe-read.yaml
 
 # Schema plus semantic safety rules
 uv run action-contract lint examples/reversible-write.yaml
+uv run action-contract lint examples/reversible-write.json
 
 # Deterministic authority/recovery summary
 uv run action-contract explain examples/irreversible-deploy.yaml
